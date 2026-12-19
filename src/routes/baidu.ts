@@ -73,7 +73,12 @@ const getList = async (options: Options, noCache: boolean): Promise<RouterResTyp
   }
   let jsonObject: BaiduItem[] = [];
   try {
-    const sData: BaiduSData = JSON.parse(matchResult[1]);
+    // 兼容百度页面中的非标准连字符转义，保留合法的 JSON 转义。
+    const sData: BaiduSData = JSON.parse(
+      matchResult[1].replace(/\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}|-)/g, (escape) =>
+        escape === "\\-" ? "-" : escape,
+      ),
+    );
     const cardContent = sData.data?.cards?.[0]?.content ?? sData.cards?.[0]?.content;
     if (Array.isArray(cardContent)) {
       if (cardContent.length > 0 && Array.isArray(cardContent[0]?.content)) {
